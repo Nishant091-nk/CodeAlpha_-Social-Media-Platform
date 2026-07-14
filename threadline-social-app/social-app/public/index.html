@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Threadline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===== Auth screen ===== -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-mark">
+        <span class="auth-mark-line"></span>
+        <h1>Threadline</h1>
+      </div>
+      <p class="auth-tagline">Follow the people whose work you follow. One thread at a time.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab is-active" data-tab="login" role="tab">Sign in</button>
+        <button class="auth-tab" data-tab="register" role="tab">Create account</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>Username or email
+          <input type="text" name="identifier" required autocomplete="username" />
+        </label>
+        <label>Password
+          <input type="password" name="password" required autocomplete="current-password" />
+        </label>
+        <p class="form-error" data-error-for="login"></p>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+        <p class="auth-hint">Demo accounts: <code>ava_writes</code> / <code>password123</code></p>
+      </form>
+
+      <form id="register-form" class="auth-form is-hidden">
+        <label>Display name
+          <input type="text" name="displayName" required maxlength="60" />
+        </label>
+        <label>Username
+          <input type="text" name="username" required pattern="[a-zA-Z0-9_]{3,20}" title="3-20 characters: letters, numbers, underscores" />
+        </label>
+        <label>Email
+          <input type="email" name="email" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" required minlength="8" autocomplete="new-password" />
+        </label>
+        <p class="form-error" data-error-for="register"></p>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== App shell ===== -->
+  <div id="app-shell" class="app-shell is-hidden">
+    <header class="topbar">
+      <div class="topbar-mark">
+        <span class="topbar-mark-line"></span>
+        <span class="topbar-title">Threadline</span>
+      </div>
+      <nav class="topbar-nav">
+        <button class="nav-link is-active" data-view="global">Global feed</button>
+        <button class="nav-link" data-view="following">Following</button>
+      </nav>
+      <div class="topbar-user">
+        <span id="topbar-username" class="topbar-username"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-sm">Sign out</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Sidebar: current user profile card -->
+      <aside class="sidebar">
+        <div class="profile-card" id="me-card">
+          <div class="avatar avatar-lg" id="me-avatar"></div>
+          <h2 id="me-display-name"></h2>
+          <p class="handle" id="me-username"></p>
+          <p class="bio" id="me-bio"></p>
+          <div class="stat-row">
+            <div class="stat"><span id="me-followers" class="stat-num">0</span><span class="stat-label">followers</span></div>
+            <div class="stat"><span id="me-following" class="stat-num">0</span><span class="stat-label">following</span></div>
+            <div class="stat"><span id="me-posts" class="stat-num">0</span><span class="stat-label">posts</span></div>
+          </div>
+          <button id="edit-profile-btn" class="btn btn-outline btn-sm">Edit profile</button>
+        </div>
+
+        <form id="edit-profile-form" class="profile-edit-form is-hidden">
+          <label>Display name
+            <input type="text" name="displayName" maxlength="60" required />
+          </label>
+          <label>Bio
+            <textarea name="bio" maxlength="280" rows="3"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm">Cancel</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Feed -->
+      <section class="feed-column">
+        <form id="composer" class="composer">
+          <textarea name="content" maxlength="2000" rows="3" placeholder="What's stitching together today?"></textarea>
+          <div class="composer-row">
+            <span class="composer-count"><span id="composer-count">0</span>/2000</span>
+            <button type="submit" class="btn btn-primary btn-sm">Post</button>
+          </div>
+        </form>
+
+        <div id="feed" class="feed"></div>
+        <button id="load-more-btn" class="btn btn-outline load-more is-hidden">Load more</button>
+        <p id="feed-empty" class="empty-state is-hidden">No posts yet on this thread. Be the first to write one.</p>
+      </section>
+
+      <!-- Profile view (shown when visiting another user) -->
+      <section id="profile-view" class="profile-view is-hidden">
+        <button id="back-to-feed-btn" class="btn btn-ghost btn-sm back-btn">&larr; Back to feed</button>
+        <div class="profile-card profile-card-wide">
+          <div class="avatar avatar-lg" id="pv-avatar"></div>
+          <div class="profile-card-main">
+            <h2 id="pv-display-name"></h2>
+            <p class="handle" id="pv-username"></p>
+            <p class="bio" id="pv-bio"></p>
+            <div class="stat-row">
+              <div class="stat"><span id="pv-followers" class="stat-num">0</span><span class="stat-label">followers</span></div>
+              <div class="stat"><span id="pv-following" class="stat-num">0</span><span class="stat-label">following</span></div>
+              <div class="stat"><span id="pv-posts" class="stat-num">0</span><span class="stat-label">posts</span></div>
+            </div>
+          </div>
+          <button id="pv-follow-btn" class="btn btn-primary btn-sm"></button>
+        </div>
+        <div id="pv-feed" class="feed"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Post + comment card template -->
+  <template id="post-template">
+    <article class="post" data-post-id="">
+      <div class="post-thread-line"></div>
+      <div class="avatar" data-role="avatar"></div>
+      <div class="post-body">
+        <header class="post-header">
+          <button class="post-author" data-role="author-name"></button>
+          <span class="post-handle" data-role="author-handle"></span>
+          <span class="post-dot">&middot;</span>
+          <time class="post-time" data-role="time"></time>
+        </header>
+        <p class="post-content" data-role="content"></p>
+        <footer class="post-actions">
+          <button class="action-btn like-btn" data-role="like-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span data-role="like-count">0</span>
+          </button>
+          <button class="action-btn comment-toggle" data-role="comment-toggle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span data-role="comment-count">0</span>
+          </button>
+          <button class="action-btn delete-btn is-hidden" data-role="delete-btn">Delete</button>
+        </footer>
+
+        <div class="comments-panel is-hidden" data-role="comments-panel">
+          <div class="comments-list" data-role="comments-list"></div>
+          <form class="comment-form" data-role="comment-form">
+            <input type="text" name="content" maxlength="1000" placeholder="Write a reply&hellip;" />
+            <button type="submit" class="btn btn-primary btn-xs">Reply</button>
+          </form>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="comment-template">
+    <div class="comment" data-comment-id="">
+      <div class="avatar avatar-sm" data-role="avatar"></div>
+      <div class="comment-body">
+        <span class="comment-author" data-role="author-name"></span>
+        <span class="comment-text" data-role="content"></span>
+        <button class="comment-delete is-hidden" data-role="delete-btn">&times;</button>
+      </div>
+    </div>
+  </template>
+
+  <div id="toast" class="toast is-hidden"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
